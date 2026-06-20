@@ -1,0 +1,15 @@
+rules_version = '2';
+
+// Reguły bezpieczeństwa Firestore dla aplikacji GTD.
+// Każdy użytkownik ma dostęp WYŁĄCZNIE do swoich własnych zadań
+// w kolekcji users/{uid}/tasks. To one chronią dane — nie klucz API.
+//
+// Wgraj je w: Firebase Console → Firestore Database → Rules
+// (lub `firebase deploy --only firestore:rules`).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/tasks/{taskId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

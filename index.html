@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GTD — aplikacja Getting Things Done. Inbox, kolejne działania, projekty, oczekiwania i someday/maybe. Synchronizacja przez Firebase i logowanie Google." />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>GTD — Getting Things Done</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%85%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app" hidden>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <span class="brand__mark">✅</span>
+        <span class="brand__name">GTD</span>
+        <button class="icon-btn sidebar__close" id="sidebarClose" title="Zamknij menu" aria-label="Zamknij menu">✕</button>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav__item is-active" data-view="inbox">
+          <span class="nav__icon">📥</span>
+          <span class="nav__label">Inbox</span>
+          <span class="nav__count" data-count="inbox">0</span>
+        </button>
+        <button class="nav__item" data-view="next">
+          <span class="nav__icon">⚡</span>
+          <span class="nav__label">Kolejne działania</span>
+          <span class="nav__count" data-count="next">0</span>
+        </button>
+        <button class="nav__item" data-view="waiting">
+          <span class="nav__icon">⏳</span>
+          <span class="nav__label">Oczekiwane</span>
+          <span class="nav__count" data-count="waiting">0</span>
+        </button>
+        <button class="nav__item" data-view="scheduled">
+          <span class="nav__icon">📅</span>
+          <span class="nav__label">Zaplanowane</span>
+          <span class="nav__count" data-count="scheduled">0</span>
+        </button>
+        <button class="nav__item" data-view="someday">
+          <span class="nav__icon">💭</span>
+          <span class="nav__label">Kiedyś / Może</span>
+          <span class="nav__count" data-count="someday">0</span>
+        </button>
+        <button class="nav__item" data-view="projects">
+          <span class="nav__icon">🗂️</span>
+          <span class="nav__label">Projekty</span>
+          <span class="nav__count" data-count="projects">0</span>
+        </button>
+        <button class="nav__item" data-view="done">
+          <span class="nav__icon">✔️</span>
+          <span class="nav__label">Ukończone</span>
+          <span class="nav__count" data-count="done">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="user" id="userBox">
+          <img class="user__avatar" id="userAvatar" alt="" hidden />
+          <div class="user__meta">
+            <span class="user__name" id="userName">Tryb lokalny</span>
+            <span class="user__status" id="userStatus">Dane w tej przeglądarce</span>
+          </div>
+        </div>
+        <div class="sidebar__actions">
+          <button class="btn btn--ghost" id="themeToggle" title="Przełącz motyw">🌗</button>
+          <button class="btn btn--primary" id="authBtn">Zaloguj Google</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar__backdrop" id="backdrop"></div>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn topbar__menu" id="menuBtn" title="Menu" aria-label="Menu">☰</button>
+        <h1 class="topbar__title" id="viewTitle">Inbox</h1>
+        <div class="search">
+          <span class="search__icon">🔎</span>
+          <input type="search" id="search" placeholder="Szukaj zadań…" aria-label="Szukaj zadań" />
+        </div>
+      </header>
+
+      <!-- Quick capture -->
+      <form class="capture" id="captureForm" autocomplete="off">
+        <input
+          class="capture__input"
+          id="captureInput"
+          type="text"
+          placeholder="Złap myśl…  (Enter aby dodać do Inboxa)"
+          aria-label="Nowe zadanie"
+        />
+        <button class="btn btn--primary capture__btn" type="submit">Dodaj</button>
+      </form>
+
+      <section class="content" id="content">
+        <ul class="task-list" id="taskList"></ul>
+        <div class="empty" id="emptyState" hidden>
+          <span class="empty__icon">🌱</span>
+          <p class="empty__text">Pusto tutaj. Zacznij od złapania pierwszej myśli.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Loading -->
+  <div id="splash" class="splash">
+    <div class="splash__spinner"></div>
+    <p>Ładowanie GTD…</p>
+  </div>
+
+  <!-- Task detail / edit modal -->
+  <dialog id="taskDialog" class="dialog">
+    <form method="dialog" class="dialog__form" id="taskForm">
+      <header class="dialog__head">
+        <h2 class="dialog__title">Szczegóły zadania</h2>
+        <button class="icon-btn" value="cancel" formnovalidate aria-label="Zamknij">✕</button>
+      </header>
+
+      <label class="field">
+        <span class="field__label">Tytuł</span>
+        <input class="field__input" id="f_title" type="text" required />
+      </label>
+
+      <label class="field">
+        <span class="field__label">Notatki</span>
+        <textarea class="field__input" id="f_notes" rows="3"></textarea>
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field__label">Lista</span>
+          <select class="field__input" id="f_list">
+            <option value="inbox">Inbox</option>
+            <option value="next">Kolejne działania</option>
+            <option value="waiting">Oczekiwane</option>
+            <option value="someday">Kiedyś / Może</option>
+            <option value="done">Ukończone</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Kontekst</span>
+          <input class="field__input" id="f_context" type="text" placeholder="@dom, @praca…" />
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field__label">Projekt</span>
+          <input class="field__input" id="f_project" type="text" placeholder="np. Remont kuchni" list="projectList" />
+          <datalist id="projectList"></datalist>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Termin</span>
+          <input class="field__input" id="f_due" type="date" />
+        </label>
+      </div>
+
+      <footer class="dialog__foot">
+        <button class="btn btn--danger" id="deleteBtn" type="button">Usuń</button>
+        <div class="dialog__foot-right">
+          <button class="btn btn--ghost" value="cancel" formnovalidate type="submit">Anuluj</button>
+          <button class="btn btn--primary" id="saveBtn" type="submit">Zapisz</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
