@@ -6,14 +6,29 @@
 //  Komponenty UI nie wiedzą, który tryb jest aktywny — subskrybują onTasks().
 // ---------------------------------------------------------------------------
 
-import {
-  firebaseConfig,
-  isFirebaseConfigured,
-  FIREBASE_SDK_VERSION as V,
-} from "./firebase-config.js";
-
 const LS_KEY = "gtd.tasks.v1";
-const CDN = `https://www.gstatic.com/firebasejs/${V}`;
+const DEFAULT_SDK_VERSION = "10.12.2";
+
+// Konfiguracja ładowana dynamicznie z js/firebase-config.js.
+// Ten plik jest w .gitignore — gdy go brak, aplikacja działa lokalnie.
+let firebaseConfig = { apiKey: "", projectId: "" };
+let isFirebaseConfigured = false;
+let CDN = `https://www.gstatic.com/firebasejs/${DEFAULT_SDK_VERSION}`;
+
+async function loadConfig() {
+  try {
+    const mod = await import("./firebase-config.js");
+    firebaseConfig = mod.firebaseConfig || firebaseConfig;
+    const v = mod.FIREBASE_SDK_VERSION || DEFAULT_SDK_VERSION;
+    CDN = `https://www.gstatic.com/firebasejs/${v}`;
+    isFirebaseConfigured =
+      mod.isFirebaseConfigured ??
+      (Boolean(firebaseConfig.apiKey) && Boolean(firebaseConfig.projectId));
+  } catch {
+    // Brak pliku konfiguracji → tryb lokalny.
+    isFirebaseConfigured = false;
+  }
+}
 
 // --- stan modułu -----------------------------------------------------------
 let tasks = [];
@@ -68,6 +83,8 @@ function saveLocal() {
 
 // --- inicjalizacja ---------------------------------------------------------
 export async function init() {
+  await loadConfig();
+
   if (!isFirebaseConfigured) {
     mode = "local";
     loadLocal();

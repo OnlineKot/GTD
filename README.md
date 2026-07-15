@@ -56,14 +56,30 @@ Bez tego aplikacja działa lokalnie. Aby włączyć synchronizację:
      GitHub Pages (np. `twoj-login.github.io`).
 3. **Firestore Database →** utwórz bazę (tryb produkcyjny).
 4. **Project settings → Your apps → Web app** → skopiuj obiekt `firebaseConfig`.
-5. Wklej wartości do [`js/firebase-config.js`](js/firebase-config.js).
-6. Wgraj reguły bezpieczeństwa z [`firestore.rules`](firestore.rules)
+5. Wgraj reguły bezpieczeństwa z [`firestore.rules`](firestore.rules)
    (**Firestore → Rules**) — ograniczają dostęp do danych każdego użytkownika.
 
-> ℹ️ Webowy `apiKey` Firebase jest **publiczny** i może być w repo —
-> bezpieczeństwo danych zapewniają reguły Firestore, a nie ukrycie klucza.
+### 🔒 Gdzie trafia konfiguracja (NIE do repo)
 
-Po zapisaniu konfiguracji odśwież stronę i kliknij **„Zaloguj Google”**.
+Plik `js/firebase-config.js` jest w [`.gitignore`](.gitignore) i **nigdy nie
+jest commitowany**. W zależności od kontekstu:
+
+- **Lokalnie:** skopiuj szablon i uzupełnij wartości —
+  `cp js/firebase-config.example.js js/firebase-config.js`
+- **Na GitHub Pages:** ustaw wartości jako **repository secrets**
+  (*Settings → Secrets and variables → Actions*), a workflow wygeneruje
+  `js/firebase-config.js` przy deployu. Nazwy sekretów:
+
+  | Secret | Pole z `firebaseConfig` |
+  |--------|-------------------------|
+  | `FIREBASE_API_KEY` | `apiKey` |
+  | `FIREBASE_AUTH_DOMAIN` | `authDomain` |
+  | `FIREBASE_PROJECT_ID` | `projectId` |
+  | `FIREBASE_STORAGE_BUCKET` | `storageBucket` |
+  | `FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` |
+  | `FIREBASE_APP_ID` | `appId` |
+
+Po skonfigurowaniu odśwież stronę i kliknij **„Zaloguj Google”**.
 Zadania utworzone wcześniej lokalnie zostaną automatycznie przeniesione do chmury.
 
 ## 🗂️ Struktura projektu
@@ -75,7 +91,7 @@ Zadania utworzone wcześniej lokalnie zostaną automatycznie przeniesione do chm
 ├── js/
 │   ├── app.js              # logika UI i widoków GTD
 │   ├── store.js            # warstwa danych (localStorage ↔ Firestore)
-│   └── firebase-config.js  # konfiguracja Firebase (uzupełnij)
+│   └── firebase-config.example.js  # szablon konfiguracji (skopiuj, nie commituj realnego)
 ├── firestore.rules         # reguły bezpieczeństwa Firestore
 ├── .github/workflows/deploy.yml  # CI/CD → GitHub Pages
 └── .nojekyll               # wyłącza przetwarzanie Jekyll na Pages
