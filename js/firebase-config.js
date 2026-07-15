@@ -1,17 +1,17 @@
 // ---------------------------------------------------------------------------
-//  SZABLON konfiguracji Firebase
+//  Konfiguracja Firebase — uzupełnij tutaj
 // ---------------------------------------------------------------------------
-//  1. Skopiuj ten plik do  js/firebase-config.js
-//         cp js/firebase-config.example.js js/firebase-config.js
-//  2. Uzupełnij wartości z konsoli Firebase:
-//         Firebase Console → Project settings → "Your apps" → SDK setup → Config
+//  Wklej wartości z konsoli Firebase:
+//    Firebase Console → Project settings → "Your apps" → SDK setup → Config
 //
-//  Plik  js/firebase-config.js  jest w .gitignore i NIE trafia do repo.
-//  Na produkcji (GitHub Pages) generuje go workflow z GitHub Secrets —
-//  patrz .github/workflows/deploy.yml oraz README.
+//  UWAGA: te wartości są PUBLICZNE i mogą być w repo — webowy config Firebase
+//  z założenia trafia do kodu klienta. Dostęp do DANYCH chronią:
+//    • reguły Firestore  (patrz firestore.rules)
+//    • lista Authorized domains w Firebase Authentication
+//  ...a NIE ukrywanie klucza.
 //
-//  Dopóki config nie istnieje / jest pusty, aplikacja działa w trybie
-//  LOKALNYM (dane w localStorage). Po uzupełnieniu i zalogowaniu Google
+//  Dopóki pola są puste, aplikacja działa w trybie LOKALNYM
+//  (dane w localStorage). Po uzupełnieniu i zalogowaniu Google
 //  dane synchronizują się przez Firestore.
 // ---------------------------------------------------------------------------
 

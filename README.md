@@ -55,31 +55,22 @@ Bez tego aplikacja działa lokalnie. Aby włączyć synchronizację:
    - W **Authentication → Settings → Authorized domains** dodaj domenę
      GitHub Pages (np. `twoj-login.github.io`).
 3. **Firestore Database →** utwórz bazę (tryb produkcyjny).
-4. **Project settings → Your apps → Web app** → skopiuj obiekt `firebaseConfig`.
+4. **Project settings → Your apps → Web app** → skopiuj obiekt `firebaseConfig`
+   i wklej wartości do [`js/firebase-config.js`](js/firebase-config.js).
 5. Wgraj reguły bezpieczeństwa z [`firestore.rules`](firestore.rules)
    (**Firestore → Rules**) — ograniczają dostęp do danych każdego użytkownika.
 
-### 🔒 Gdzie trafia konfiguracja (NIE do repo)
+> ℹ️ **Czy to bezpieczne mieć config w repo?** Tak. Webowy `apiKey` Firebase
+> jest **publiczny z założenia** — trafia do kodu klienta każdej aplikacji
+> Firebase. Danych NIE chroni ukrycie klucza, tylko:
+> - **reguły Firestore** ([`firestore.rules`](firestore.rules)) — dostęp
+>   wyłącznie do własnych zadań,
+> - **Authorized domains** w Firebase Authentication — logowanie tylko z Twojej domeny.
+>
+> Dla dodatkowej higieny możesz ograniczyć klucz w
+> *Google Cloud Console → APIs & Services → Credentials* (HTTP referrers).
 
-Plik `js/firebase-config.js` jest w [`.gitignore`](.gitignore) i **nigdy nie
-jest commitowany**. W zależności od kontekstu:
-
-- **Lokalnie:** skopiuj szablon i uzupełnij wartości —
-  `cp js/firebase-config.example.js js/firebase-config.js`
-- **Na GitHub Pages:** ustaw wartości jako **repository secrets**
-  (*Settings → Secrets and variables → Actions*), a workflow wygeneruje
-  `js/firebase-config.js` przy deployu. Nazwy sekretów:
-
-  | Secret | Pole z `firebaseConfig` |
-  |--------|-------------------------|
-  | `FIREBASE_API_KEY` | `apiKey` |
-  | `FIREBASE_AUTH_DOMAIN` | `authDomain` |
-  | `FIREBASE_PROJECT_ID` | `projectId` |
-  | `FIREBASE_STORAGE_BUCKET` | `storageBucket` |
-  | `FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` |
-  | `FIREBASE_APP_ID` | `appId` |
-
-Po skonfigurowaniu odśwież stronę i kliknij **„Zaloguj Google”**.
+Po uzupełnieniu configu odśwież stronę i kliknij **„Zaloguj Google”**.
 Zadania utworzone wcześniej lokalnie zostaną automatycznie przeniesione do chmury.
 
 ## 🗂️ Struktura projektu
@@ -91,7 +82,7 @@ Zadania utworzone wcześniej lokalnie zostaną automatycznie przeniesione do chm
 ├── js/
 │   ├── app.js              # logika UI i widoków GTD
 │   ├── store.js            # warstwa danych (localStorage ↔ Firestore)
-│   └── firebase-config.example.js  # szablon konfiguracji (skopiuj, nie commituj realnego)
+│   └── firebase-config.js  # konfiguracja Firebase (uzupełnij wartości)
 ├── firestore.rules         # reguły bezpieczeństwa Firestore
 ├── .github/workflows/deploy.yml  # CI/CD → GitHub Pages
 └── .nojekyll               # wyłącza przetwarzanie Jekyll na Pages

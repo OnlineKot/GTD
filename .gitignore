@@ -3,6 +3,3 @@ node_modules/
 .firebase/
 *.log
 dist/
-
-# Realna konfiguracja Firebase — nigdy nie commitujemy
-js/firebase-config.js
